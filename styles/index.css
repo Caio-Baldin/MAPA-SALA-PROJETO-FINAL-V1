@@ -1,0 +1,36 @@
+@import url(modal.css);
+@import url(style.css);
+@import url(sidebar.css);
+:root {
+  /* espaçamentos e tamanho base */
+  --gap: 12px;
+
+  /* cores principais */
+  --muted: #666666;
+  --danger: #ff5c5c;
+  --accent: #2b7cff;
+  --bg: #f7f8fb;
+  --card: #ffffff;
+
+  /* sombras e bordas */
+  --shadow: 0 6px 20px rgba(16,24,40,0.06);
+  --radius: 10px;
+
+  /* tipografia */
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --text: #111111;
+  --muted-2: #486582;
+  --light-border: #e6e9ef;
+
+  /* cores por disciplina (calmas) */
+  --disc-dermatologia: #6c8ebf;      /* azul suave */
+  --disc-endocrinologia: #7fb3a9;    /* verde-água */
+  --disc-nutrologia: #c6a4d1;        /* lavanda suave */
+  --disc-neuropediatria: #f5b895;    /* pêssego suave */
+  --disc-oftalmologia: #92a8d1;      /* azul acinzentado */
+  --disc-pediatria: #f3d57a;         /* amarelo suave */
+  --disc-psiquiatria: #b39cdb;       /* roxo suave */
+
+  /* fallback */
+  --disc-default: #eef4ff;
+}

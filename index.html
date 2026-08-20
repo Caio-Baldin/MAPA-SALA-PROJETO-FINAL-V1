@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Protótipo Calendário Inteligente</title>
+  <link rel="stylesheet" href="styles/index.css"/>
+</head>
+<body>
+  <header class="header">
+    <h1>Calendário Inteligente - Protótipo</h1>
+    <div>
+      <button id="new-course-btn" class="btn primary">+ Nova Turma</button>
+    </div>
+  </header>
+
+  <!-- Modal root -->
+  <div id="modal-root"></div>
+
+  <!-- Aplicação: sidebar à esquerda + calendário principal à direita -->
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar" aria-label="Barra lateral">
+      <div class="mini-calendar-wrap" role="region" aria-label="Mini calendário">
+        <div class="mini-calendar-header">
+          <button id="mini-prev" class="btn" type="button" aria-label="Mês anterior">‹</button>
+          <div id="mini-month-year" class="mini-month-year" aria-live="polite">—</div>
+          <button id="mini-next" class="btn" type="button" aria-label="Próximo mês">›</button>
+        </div>
+        <div id="mini-calendar" class="mini-calendar" aria-hidden="false"></div>
+      </div>
+
+      <div class="discipline-filters" role="region" aria-label="Filtros de disciplinas">
+        <h4>Disciplinas</h4>
+        <div id="disc-list" class="disc-list">
+          <!-- preenchido dinamicamente pelo JS: lista de disciplinas com swatches e checkboxes -->
+        </div>
+      </div>
+    </aside>
+
+    <main class="container main-content">
+      <section class="calendar-controls">
+        <button id="prev-month" class="btn" type="button" aria-label="Mês anterior">‹</button>
+        <div>
+          <select id="view-month" class="select" aria-label="Mês"></select>
+          <select id="view-year" class="select" aria-label="Ano"></select>
+        </div>
+        <button id="next-month" class="btn" type="button" aria-label="Próximo mês">›</button>
+      </section>
+
+      <section id="calendar" role="grid" aria-label="Calendário principal"></section>
+    </main>
+  </div>
+
+  <script src="JavaScript/storage.js"></script>
+  <script src="JavaScript/Scheduler.js"></script>
+  <script src="JavaScript/calendar.js"></script>
+  <script src="JavaScript/modal.js"></script>
+  <script src="JavaScript/app.js"></script>
+  <script src="JavaScript/sidebar.js"></script>
+</body>
+</html>

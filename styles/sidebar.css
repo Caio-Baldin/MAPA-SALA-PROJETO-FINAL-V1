@@ -1,0 +1,116 @@
+/* Sidebar layout */
+.app-layout {
+  display: flex;
+  gap: 18px;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* Mini calendar container */
+.mini-calendar-wrap {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--light-border);
+}
+
+/* header with month and nav */
+.mini-calendar-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.mini-month-year { font-weight:700; text-align:center; flex:1; }
+
+/* grid for mini calendar: 7 columns */
+.mini-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap:6px;
+  align-items: center;
+}
+
+/* mini day cell */
+.mini-day {
+  width: 30px;
+  height: 30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:6px;
+  font-size:12px;
+  cursor: pointer;
+  color: var(--text);
+}
+.mini-day.other-month { opacity:0.45; }
+.mini-day.today { background: var(--accent); color: #fff; font-weight:700; }
+
+/* selected day in mini */
+.mini-day.selected {
+  background: linear-gradient(180deg,#eef6ff,#e5f0ff);
+  border: 1px solid rgba(43,124,255,0.18);
+}
+
+/* discipline filters section */
+.discipline-filters {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--light-border);
+}
+.discipline-filters h4 { margin:0 0 8px 0; font-size:14px; }
+
+/* discipline list (color swatch + label + checkbox) */
+.disc-list {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.disc-item {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  cursor: pointer;
+  user-select: none;
+}
+.disc-swatch {
+  width:18px;
+  height:18px;
+  border-radius:6px;
+  border: 1px solid rgba(0,0,0,0.06);
+  flex:0 0 18px;
+}
+.disc-label {
+  font-weight:600;
+  font-size:13px;
+  color: var(--text);
+  flex:1;
+}
+.disc-checkbox {
+  flex:0 0 20px;
+}
+
+/* Quando filtro desligado, estilizar label leve */
+.disc-item .disc-label.off { opacity:0.45; font-weight:600; }
+
+/* Responsivo: esconder sidebar em telas muito pequenas */
+@media (max-width: 880px) {
+  .app-layout { padding: 10px; }
+  .sidebar { display: none; }
+  .main-content { width: 100%; }
+}

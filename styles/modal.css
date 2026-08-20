@@ -1,0 +1,101 @@
+/* Regras específicas do modal e abas (arquivo separado) */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #fff;
+  padding: 12px;
+  width: 760px;
+  max-width: calc(100% - 32px);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(3,10,25,0.18);
+  overflow: hidden;
+}
+
+/* tabs (não usados agora, mantidos para compatibilidade caso volte) */
+.tabs {
+  display:flex;
+  gap:6px;
+  padding: 8px;
+  border-bottom:1px solid #f1f3f6;
+}
+.tab {
+  padding:8px 12px;
+  border-radius:8px;
+  cursor:pointer;
+  background: transparent;
+  color: var(--muted);
+  font-weight:600;
+}
+.tab.active {
+  background: linear-gradient(180deg,#f6fbff,#eef7ff);
+  color: var(--accent);
+  box-shadow: 0 4px 12px rgba(43,124,255,0.06);
+}
+
+/* panel do conteúdo do modal */
+.tab-panel { display: block; } /* visível por padrão; o JS alterna inline styles */
+.modal-body { padding: 12px 6px; max-height: 420px; overflow:auto; }
+
+/* footer do modal */
+.modal-footer { display:flex; justify-content:flex-end; gap:10px; align-items:center; margin-top:12px; padding-top:6px; border-top:1px solid #f1f3f6; }
+
+/* day-button group */
+.weekdays {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+/* botão para dias */
+.day-btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:8px;
+  border:1px solid var(--light-border);
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 700;
+  min-width: 56px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(16,24,40,0.03);
+  transition: all .12s ease;
+  user-select: none;
+}
+.day-btn:hover { transform: translateY(-2px); }
+
+/* estado ativo */
+.day-btn.active {
+  background: linear-gradient(180deg,#eef6ff,#e5f0ff);
+  border-color: rgba(43,124,255,0.18);
+  color: var(--accent);
+  box-shadow: 0 8px 18px rgba(43,124,255,0.06);
+}
+
+/* estado de foco (a11y) */
+.day-btn:focus {
+  outline: 3px solid rgba(43,124,255,0.14);
+  outline-offset: 2px;
+}
+
+/* pequenas helpers usadas pelo modal (num control, radio groups) */
+.week-numeric { display:flex; align-items:center; gap:8px; }
+.num-control { display:flex; align-items:center; gap:6px; }
+.num-control button { padding:6px 8px; border-radius:6px; border:1px solid var(--light-border); background:#fff; cursor:pointer; }
+.radio-group { display:flex; gap:12px; align-items:center; }
+
+/* pequena nota */
+.small-muted { font-size:12px; color:var(--muted); white-space:pre-line; }

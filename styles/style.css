@@ -1,0 +1,351 @@
+/* styles/index.css
+   Substituir totalmente o arquivo anterior.
+   Sidebar alinhada mais à esquerda da tela; calendário responsivo sem scroll horizontal.
+*/
+
+/* === Variáveis de tema === */
+:root{
+  --gap: 12px;
+  --radius: 10px;
+
+  --bg: #f6f8fb;
+  --card: #ffffff;
+  --muted: #6b7785;
+  --muted-2: #486582;
+  --accent: #2b7cff;
+  --text: #0f1720;
+  --light-border: #e6e9ef;
+  --shadow: 0 8px 24px rgba(16,24,40,0.06);
+
+  /* cores por disciplina (calmas) */
+  --disc-dermatologia: #6c8ebf;
+  --disc-endocrinologia: #7fb3a9;
+  --disc-nutrologia: #c6a4d1;
+  --disc-neuropediatria: #f5b895;
+  --disc-oftalmologia: #92a8d1;
+  --disc-pediatria: #f3d57a;
+  --disc-psiquiatria: #b39cdb;
+  --disc-default: #eef4ff;
+}
+
+/* === Reset / base === */
+* { box-sizing: border-box; }
+html,body { height:100%; }
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.35;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* === Header === */
+.header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 20px;
+  background: linear-gradient(180deg,#fff,#fbfdff);
+  border-bottom:1px solid rgba(16,24,40,0.04);
+  box-shadow: 0 1px 0 rgba(16,24,40,0.03);
+}
+.header h1 {
+  margin:0;
+  font-size:18px;
+  font-weight:700;
+}
+.header .small-muted {
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* === Buttons / inputs === */
+.btn {
+  padding:8px 12px;
+  border-radius:8px;
+  border:1px solid transparent;
+  background:#fff;
+  cursor:pointer;
+  font-weight:600;
+  color:var(--text);
+  box-shadow: 0 4px 12px rgba(16,24,40,0.04);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: rgba(43,124,255,0.14);
+  box-shadow: 0 10px 30px rgba(43,124,255,0.06);
+}
+
+/* === Layout: sidebar + main === */
+/* Ajustado para alinhar a sidebar mais à esquerda da tela */
+.app-layout {
+  display:flex;
+  gap:18px;
+  padding:16px 20px 24px 12px; /* menos padding-left para aproximar do canto */
+  max-width: none; /* usa largura total do viewport */
+  margin: 0; /* alinha à esquerda da página */
+  align-items:flex-start;
+}
+
+/* Sidebar fixo e mais à esquerda; sticky para permanecer visível ao rolar */
+.sidebar {
+  flex: 0 0 260px;
+  min-width: 200px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  position: sticky;
+  top: 16px;
+  align-self:flex-start;
+}
+
+/* Main content expande e NÃO deve criar scroll horizontal */
+.main-content,
+.container {
+  flex: 1 1 auto;
+  min-width: 0; /* permite que filhos encolham corretamente em flexbox */
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:stretch;
+}
+
+/* === Mini-calendar (sidebar) === */
+.mini-calendar-wrap {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding:10px;
+  border:1px solid var(--light-border);
+  box-shadow: var(--shadow);
+}
+.mini-calendar-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.mini-month-year { font-weight:700; text-align:center; flex:1; }
+
+/* mini-calendar grid */
+.mini-calendar {
+  display:grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap:6px;
+  align-items:center;
+}
+.mini-day {
+  width:32px;
+  height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:6px;
+  font-size:12px;
+  cursor:pointer;
+  color:var(--text);
+  background: transparent;
+}
+.mini-day.other-month { opacity:0.45; }
+.mini-day.today { background:var(--accent); color:#fff; font-weight:700; }
+
+/* === Discipline filters in sidebar === */
+.discipline-filters {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding:10px;
+  border:1px solid var(--light-border);
+  box-shadow: var(--shadow);
+}
+.discipline-filters h4 {
+  margin:0 0 8px 0;
+  font-size:14px;
+}
+.disc-list { display:flex; flex-direction:column; gap:8px; }
+.disc-item {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+  user-select:none;
+}
+.disc-swatch {
+  width:18px; height:18px; border-radius:6px;
+  border: 1px solid rgba(0,0,0,0.06);
+  flex:0 0 18px;
+}
+.disc-label { font-weight:600; font-size:13px; color:var(--text); flex:1; }
+.disc-checkbox { flex:0 0 20px; }
+
+/* label faded when off */
+.disc-label.off { opacity:0.45; }
+
+/* === Calendar controls (main) === */
+.calendar-controls {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:6px 8px;
+  background: transparent;
+}
+
+/* Selects */
+.select {
+  padding:8px 10px;
+  border-radius:8px;
+  border:1px solid var(--light-border);
+  background:#fff;
+}
+
+/* === Calendar grid (principal) ===
+   Utiliza flex-wrap para evitar scroll horizontal;
+   cada .day tenta ocupar 1/7 do espaço, mas quebra em linhas quando necessário.
+*/
+.calendar-grid,
+#calendar {
+  display:flex;
+  flex-wrap:wrap;
+  gap: var(--gap);
+  align-items:flex-start;
+  width:100%;
+}
+
+/* largura de cada coluna quando há espaço suficiente */
+.day {
+  flex: 1 1 calc((100% - (6 * var(--gap))) / 7);
+  min-width: 110px; /* aumenta ligeiramente para evitar conteúdo apertado dentro do card */
+  background: var(--card);
+  border-radius: var(--radius);
+  padding:10px;
+  box-shadow: var(--shadow);
+  display:flex;
+  flex-direction:column;
+  min-height:140px; /* mais altura para caber agendamentos */
+  overflow:hidden;
+}
+
+/* Cabeçalho do dia (número) */
+.day-header {
+  display:flex;
+  justify-content:flex-start;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  font-size:14px;
+  font-weight:700;
+  color:var(--muted-2);
+}
+
+/* Cabeçalhos das colunas (dias da semana) centralizados */
+.day.day-header-cell {
+  text-align:center;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-weight:700;
+  background:transparent;
+  box-shadow:none;
+  border-radius:6px;
+  padding:6px 0;
+  min-height: auto;
+}
+
+/* lista de ocorrências dentro do dia */
+.occ-list {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  overflow:auto;
+  padding-right:4px;
+}
+
+/* occurrence pill */
+.occ {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:8px;
+  background: linear-gradient(180deg,#f2f6ff,#eef4ff);
+  color:#05306b;
+  border: 1px solid rgba(43,124,255,0.12);
+  box-shadow: 0 4px 12px rgba(16,24,40,0.04);
+  font-size:13px;
+}
+.occ .left { display:flex; flex-direction:column; gap:2px; }
+.occ .right { font-size:12px; color:var(--muted); white-space:nowrap; }
+
+/* conflito (prioridade visual) */
+.occ.conflict {
+  background: linear-gradient(180deg,#fff2f2,#ffecec) !important;
+  color: #7a0b0b !important;
+  border: 1px solid rgba(255,80,80,0.12) !important;
+  box-shadow: 0 6px 18px rgba(16,24,40,0.05) !important;
+}
+
+/* placeholder quando não há ocorrências */
+.day .empty {
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* dias do mês anterior/próximo (atenuação visual) */
+.day.other-month {
+  opacity:0.75;
+  background: linear-gradient(180deg,#fbfcff,#f7f9fc);
+}
+
+/* === Menu flutuante (excluir ocorrência) === */
+.occ-menu {
+  background: var(--card);
+  border: 1px solid var(--light-border);
+  border-radius:8px;
+  padding:8px;
+  box-shadow: 0 10px 30px rgba(3,10,25,0.12);
+  min-width:200px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  z-index:2000;
+}
+.occ-menu .occ-menu-btn {
+  border:none;
+  background:transparent;
+  padding:8px;
+  border-radius:8px;
+  text-align:left;
+  cursor:pointer;
+  font-weight:600;
+}
+.occ-menu .occ-menu-btn:hover { background: rgba(0,0,0,0.04); }
+
+/* === Form / modal helpers === */
+.form-row { display:flex; gap:8px; margin-bottom:10px; align-items:center; }
+.form-row label { width:150px; font-size:14px; color:var(--muted); }
+.form-row .field { flex:1; }
+input[type="text"], input[type="date"], input[type="time"], input[type="number"], select {
+  width:100%;
+  padding:8px 10px;
+  border-radius:8px;
+  border:1px solid var(--light-border);
+  background:#fff;
+}
+
+/* small helper text */
+.small-muted { color:var(--muted); font-size:12px; }
+
+/* === Responsividade === */
+/* Em telas pequenas, esconder a sidebar e usar coluna única */
+@media (max-width: 880px) {
+  .app-layout { flex-direction:column; padding:10px; }
+  .sidebar { display:none; }
+  .main-content { width:100%; }
+  .day { flex: 1 1 calc((100% - (6 * var(--gap))) / 7); min-width: 80px; min-height:120px; }
+  #calendar { gap:10px; }
+}
