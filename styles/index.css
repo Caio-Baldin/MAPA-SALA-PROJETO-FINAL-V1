@@ -1,6 +1,7 @@
 @import url(modal.css);
 @import url(style.css);
 @import url(sidebar.css);
+@import url(modal-agendamento.css);
 :root {
   /* espaçamentos e tamanho base */
   --gap: 12px;

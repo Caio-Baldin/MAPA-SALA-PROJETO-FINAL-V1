@@ -1,0 +1,36 @@
+/* Modal compacto de ocorrência (quando clica na barra) */
+.occ-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3,10,25,0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+}
+
+.occ-modal {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(3,10,25,0.2);
+  padding: 14px;
+  max-width: 92%;
+  max-height: 80vh;
+  overflow: auto;
+  position: relative;
+  border-top: 6px solid var(--disc-default); /* overwritten inline with real color */
+}
+
+.occ-modal-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.occ-modal-meta { display:flex; gap:12px; font-size:13px; color:var(--muted); margin-bottom:8px; }
+.occ-modal-time { font-size:14px; font-weight:600; margin-bottom:8px; color:var(--muted-2); }
+.occ-modal-rooms { font-size:13px; color:var(--muted); margin-bottom:8px; }
+.occ-modal-extra { font-size:13px; color:var(--muted); margin-bottom:10px; }
+
+.occ-modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+.occ-modal-actions .btn { padding:8px 10px; border-radius:8px; }

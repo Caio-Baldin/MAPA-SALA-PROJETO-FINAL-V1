@@ -1,4 +1,6 @@
-// calendar/calendar.js (atualizado: adiciona menu ao clicar em agendamento para excluir ocorrência única ou ancorada)
+// JavaScript/calendar.js
+// Calendário: as ocorrências são linhas coloridas; ao clicar na linha abre modal compacto com detalhes.
+
 (function () {
   const calendarEl = document.getElementById('calendar');
   const monthSelect = document.getElementById('view-month');
@@ -7,7 +9,8 @@
   const nextBtn = document.getElementById('next-month');
 
   let currentDate = new Date();
-  let activeMenuEl = null; // referência ao menu flutuante atual
+  let activeMenuEl = null;
+  let modalOverlay = null;
 
   function initControls() {
     const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -34,12 +37,11 @@
     prevBtn.addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth()-1); syncControls(); render(); });
     nextBtn.addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth()+1); syncControls(); render(); });
 
-    // fechar menu ao clicar fora
     document.addEventListener('click', (e) => {
       if (activeMenuEl && !activeMenuEl.contains(e.target)) removeActiveMenu();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') removeActiveMenu();
+      if (e.key === 'Escape') { removeActiveMenu(); closeModal(); }
     });
   }
 
@@ -61,7 +63,7 @@
     return addDays(date1, 6 - dow);
   }
 
-  // helpers de cor (mantidos do código anterior)
+  // color helpers
   function disciplineToCssVar(discipline) {
     if (!discipline) return '--disc-default';
     return '--disc-' + discipline.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-_]/g, '');
@@ -88,39 +90,159 @@
     return L > 0.5 ? '#000000' : '#ffffff';
   }
 
-  // Remove menu ativo, se houver
+  // remove floating menu
   function removeActiveMenu() {
     if (activeMenuEl && activeMenuEl.parentNode) activeMenuEl.parentNode.removeChild(activeMenuEl);
     activeMenuEl = null;
   }
 
-  // Cria e mostra menu de ações para um pill (posiciona próximo ao elemento)
-  function showOccurrenceMenu(pillEl, courseId, dateStr) {
-    removeActiveMenu();
+  // create and show modal overlay with details
+  function openOccurrenceModal(occEl, occObject) {
+    closeModal(); // close existing
 
+    // modal overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'occ-modal-overlay';
+    overlay.tabIndex = -1;
+
+    // modal container (size similar to card width)
+    const modal = document.createElement('div');
+    modal.className = 'occ-modal';
+
+    // try to match card width
+    const cardRect = occEl.getBoundingClientRect();
+    const desiredWidth = Math.max(300, Math.min(window.innerWidth - 40, Math.round(cardRect.width || 360)));
+    modal.style.width = desiredWidth + 'px';
+
+    // content
+    const title = document.createElement('div');
+    title.className = 'occ-modal-title';
+    title.textContent = occObject.courseName || 'Agendamento';
+
+    const meta = document.createElement('div');
+    meta.className = 'occ-modal-meta';
+    meta.innerHTML = `<div class="discipline">${occObject.discipline || ''}</div>
+                      <div class="date">${occObject.date}</div>`;
+
+    const time = document.createElement('div');
+    time.className = 'occ-modal-time';
+    time.textContent = occObject.startTime ? `${occObject.startTime}${occObject.endTime ? ' – '+occObject.endTime : ''}` : 'Dia todo';
+
+    const rooms = document.createElement('div');
+    rooms.className = 'occ-modal-rooms';
+    const data = Storage.load();
+    const allRooms = data.rooms || [];
+    const roomCodes = (occObject.roomsAssigned || []).map(id => {
+      const r = allRooms.find(x=>x.id===id);
+      return r ? r.code : id;
+    }).join(', ');
+    rooms.textContent = roomCodes ? `Salas: ${roomCodes}` : 'Sem salas atribuídas';
+
+    const extra = document.createElement('div');
+    extra.className = 'occ-modal-extra';
+    extra.innerHTML = `<div>Curso ID: ${occObject.courseId || '(n/a)'}</div>`;
+
+    // actions row (Delete one, Delete all, Close)
+    const actions = document.createElement('div');
+    actions.className = 'occ-modal-actions';
+    const btnDeleteOne = document.createElement('button');
+    btnDeleteOne.className = 'btn';
+    btnDeleteOne.textContent = 'Excluir ocorrência';
+    const btnDeleteAll = document.createElement('button');
+    btnDeleteAll.className = 'btn';
+    btnDeleteAll.textContent = 'Excluir turma (todas)';
+    const btnClose = document.createElement('button');
+    btnClose.className = 'btn';
+    btnClose.textContent = 'Fechar';
+
+    actions.appendChild(btnDeleteOne);
+    actions.appendChild(btnDeleteAll);
+    actions.appendChild(btnClose);
+
+    // assemble modal
+    modal.appendChild(title);
+    modal.appendChild(meta);
+    modal.appendChild(time);
+    modal.appendChild(rooms);
+    modal.appendChild(extra);
+    modal.appendChild(actions);
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    modalOverlay = overlay;
+
+    // position modal centered vertically; keep it visible even if card near bottom
+    modal.style.maxHeight = Math.min(window.innerHeight - 80, 520) + 'px';
+    modal.style.left = Math.round((window.innerWidth - desiredWidth) / 2) + 'px';
+    modal.style.top = Math.round(Math.max(40, (window.innerHeight - modal.offsetHeight) / 2)) + 'px';
+
+    // set modal color header or accent: apply bar color as accent background for title area (read CSS var)
+    const varName = disciplineToCssVar(occObject.discipline);
+    const docStyle = getComputedStyle(document.documentElement);
+    let cssVal = docStyle.getPropertyValue(varName).trim();
+    if (!cssVal) cssVal = docStyle.getPropertyValue('--disc-default').trim();
+    // apply as small colored strip at top (via border-left or top strip)
+    modal.style.borderTop = `6px solid ${cssVal}`;
+
+    // compute contrast for text inside if needed
+    const contrast = getContrastFromCssColor(cssVal);
+    title.style.color = contrast === '#ffffff' ? '#ffffff' : '#07304b';
+    // actions colors: keep default buttons
+
+    // handlers
+    function doClose() { closeModal(); }
+    btnClose.addEventListener('click', doClose);
+
+    btnDeleteOne.addEventListener('click', () => {
+      const confirmed = confirm('Confirmar exclusão desta ocorrência?');
+      if (!confirmed) return;
+      removeSingleOccurrence(occObject.date, occObject.courseId);
+      closeModal();
+    });
+
+    btnDeleteAll.addEventListener('click', () => {
+      const confirmed = confirm('Confirmar exclusão de TODAS as ocorrências desta turma?');
+      if (!confirmed) return;
+      removeAnchoredOccurrences(occObject.courseId);
+      closeModal();
+    });
+
+    // clicking outside modal closes
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    // focus
+    btnClose.focus();
+  }
+
+  function closeModal() {
+    if (modalOverlay && modalOverlay.parentNode) modalOverlay.parentNode.removeChild(modalOverlay);
+    modalOverlay = null;
+  }
+
+  // menu for delete (kept for other UI flows)
+  function showOccurrenceMenu(anchorEl, courseId, dateStr) {
+    removeActiveMenu();
     const menu = document.createElement('div');
     menu.className = 'occ-menu';
     menu.innerHTML = `
-      <button type="button" class="occ-menu-btn" data-action="delete-one">Excluir ocorrência (somente este dia)</button>
-      <button type="button" class="occ-menu-btn" data-action="delete-all">Excluir turma (todas as ocorrências)</button>
+      <button type="button" class="occ-menu-btn" data-action="delete-one">Excluir ocorrência</button>
+      <button type="button" class="occ-menu-btn" data-action="delete-all">Excluir turma</button>
     `;
     document.body.appendChild(menu);
     activeMenuEl = menu;
 
-    // posicionar menu próximo ao pill
-    const rect = pillEl.getBoundingClientRect();
-    // tenta posicionar abaixo do pill; se ultrapassar a viewport, ajusta
-    const top = rect.bottom + 6;
-    let left = rect.left;
-    // ajustar se menu sair à direita
+    const rect = anchorEl.getBoundingClientRect();
+    const top = rect.top + rect.height + window.scrollY + 6;
+    let left = rect.left + window.scrollX;
     const menuWidthEstimate = 220;
     if (left + menuWidthEstimate > window.innerWidth - 8) left = window.innerWidth - menuWidthEstimate - 8;
     menu.style.position = 'absolute';
-    menu.style.top = `${top + window.scrollY}px`;
-    menu.style.left = `${left + window.scrollX}px`;
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
     menu.style.zIndex = 2000;
 
-    // handlers
     menu.querySelector('[data-action="delete-one"]').addEventListener('click', () => {
       removeSingleOccurrence(dateStr, courseId);
       removeActiveMenu();
@@ -131,39 +253,34 @@
     });
   }
 
-  // Remove ocorrência única (data + courseId)
   function removeSingleOccurrence(dateStr, courseId) {
     const data = Storage.load();
     const prevLen = (data.occurrences || []).length;
     data.occurrences = (data.occurrences || []).filter(o => !(o.date === dateStr && o.courseId === courseId));
     Storage.save(data);
-    const removed = prevLen - data.occurrences.length;
-    if (removed > 0) {
-      // re-render calendar
+    if (prevLen !== (data.occurrences || []).length) {
       render();
     } else {
       alert('Nenhuma ocorrência encontrada para remover.');
     }
   }
 
-  // Remove todas as ocorrências da turma (anchored) e remove o course da lista de cursos
   function removeAnchoredOccurrences(courseId) {
     const data = Storage.load();
     const prevOccLen = (data.occurrences || []).length;
     data.occurrences = (data.occurrences || []).filter(o => o.courseId !== courseId);
-    const removedOcc = prevOccLen - data.occurrences.length;
-
     const prevCoursesLen = (data.courses || []).length;
     data.courses = (data.courses || []).filter(c => c.id !== courseId);
-    const removedCourses = prevCoursesLen - data.courses.length;
-
     Storage.save(data);
     render();
-    alert(`Removidas ${removedOcc} ocorrências e ${removedCourses} turmas relacionadas.`);
+    alert(`Removidas ${prevOccLen - (data.occurrences||[]).length} ocorrências e ${prevCoursesLen - (data.courses||[]).length} turmas.`);
   }
 
   function render() {
-    removeActiveMenu(); // garante que menu seja fechado quando re-renderiza
+    removeActiveMenu();
+    closeModal();
+
+    if (!calendarEl) return;
     calendarEl.innerHTML = '';
     const startMonth = startOfMonth(currentDate);
     const endMonth = endOfMonth(currentDate);
@@ -171,22 +288,15 @@
     const gridStart = mondayOfWeekContaining(startMonth);
     const gridEnd = sundayOfWeekContaining(endMonth);
 
-    // header row with centered weekday names
+    // weekday headers
     const headers = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
     for (const h of headers) {
       const hd = document.createElement('div');
       hd.className = 'day day-header-cell';
-      hd.style.fontWeight = '600';
-      hd.style.background = '#fafafa';
-      hd.style.border = 'none';
-      hd.style.display = 'flex';
-      hd.style.justifyContent = 'center';
-      hd.style.alignItems = 'center';
       hd.textContent = h;
       calendarEl.appendChild(hd);
     }
 
-    // build a map of occurrences by date
     const data = Storage.load();
     const occs = data.occurrences || [];
     const rooms = data.rooms || [];
@@ -196,7 +306,6 @@
       map.get(o.date).push(o);
     }
 
-    // iterate days
     let d = new Date(gridStart);
     while (d <= gridEnd) {
       const dateStr = Scheduler && Scheduler.fmtYMD ? Scheduler.fmtYMD(d) : (() => {
@@ -216,72 +325,72 @@
       const list = document.createElement('div');
       list.className = 'occ-list';
       let dayOcc = map.get(dateStr) || [];
-      // aplicar filtro da sidebar (se existir)
-        if (window.SidebarUI && typeof window.SidebarUI.getSelectedDisciplines === 'function') {
+
+      // apply sidebar filters
+      if (window.SidebarUI && typeof window.SidebarUI.getSelectedDisciplines === 'function') {
         const sel = window.SidebarUI.getSelectedDisciplines();
-      // se Set vazio: mostrar nada; se null->mostrar todos
-        dayOcc = dayOcc.filter(o => sel.size === 0 ? false : sel.has(o.discipline));
-}
+        if (sel && sel.size > 0) dayOcc = dayOcc.filter(o => sel.has(o.discipline));
+      }
+
       for (const o of dayOcc) {
-        const pill = document.createElement('div');
-        pill.className = 'occ' + (o.conflict ? ' conflict' : '');
+        const occEl = document.createElement('div');
+        occEl.className = 'occ' + (o.conflict ? ' conflict' : '');
+        occEl.dataset.courseId = o.courseId || '';
+        occEl.dataset.date = o.date || '';
+        if (o.discipline) occEl.dataset.disc = o.discipline;
 
-        // identificar pill para ações
-        pill.dataset.courseId = o.courseId || '';
-        pill.dataset.date = o.date || '';
+        // bar
+        const bar = document.createElement('div');
+        bar.className = 'occ-bar';
 
-        // aplicar cor via CSS var
+        // resolve color var
         const varName = disciplineToCssVar(o.discipline);
         const docStyle = getComputedStyle(document.documentElement);
         let cssVal = docStyle.getPropertyValue(varName).trim();
         if (!cssVal) cssVal = docStyle.getPropertyValue('--disc-default').trim();
 
         if (!o.conflict) {
-          pill.style.background = `var(${varName})`;
-          const contrast = getContrastFromCssColor(cssVal);
-          pill.style.color = contrast;
-          const parsed = parseCssColor(cssVal);
-          if (parsed) {
-            pill.style.border = `1px solid rgba(${parsed.r}, ${parsed.g}, ${parsed.b}, 0.18)`;
-            pill.style.boxShadow = '0 6px 16px rgba(8,24,48,0.06)';
-          }
+          bar.style.background = `var(${varName})`;
         }
 
-        const left = document.createElement('div');
-        left.className = 'left';
-        const right = document.createElement('div');
-        right.className = 'right';
+        bar.setAttribute('tabindex','0');
+        bar.setAttribute('role','button');
+        bar.setAttribute('aria-label', `${o.courseName} — ${o.discipline || ''}`);
 
-        left.innerHTML = `<div style="font-weight:700">${o.courseName}</div><div style="font-size:12px;color:var(--muted)">${o.discipline || ''}</div>`;
-        const timeTxt = o.startTime ? `${o.startTime}${o.endTime ? '–'+o.endTime : ''}` : '';
-        const roomCodes = (o.roomsAssigned || []).map(id => {
-          const r = rooms.find(x=>x.id===id);
-          return r ? r.code : id;
-        }).join(', ');
-        right.textContent = `${timeTxt}${roomCodes ? ' • '+roomCodes : ''}`;
+        // actions button (open modal or menu)
+        const actions = document.createElement('button');
+        actions.className = 'occ-actions';
+        actions.type = 'button';
+        actions.title = 'Ações';
+        actions.innerText = '⋯';
+        occEl.style.position = 'relative';
 
-        if (o.conflict) {
-          pill.style.background = '';
-          pill.style.color = '';
-          pill.style.border = '';
-          pill.style.boxShadow = '';
-        }
-
-        pill.appendChild(left);
-        pill.appendChild(right);
-
-        // clique para abrir menu de ações
-        pill.addEventListener('click', (ev) => {
+        // Click on bar opens modal with details
+        bar.addEventListener('click', (ev) => {
           ev.stopPropagation();
-          showOccurrenceMenu(pill, pill.dataset.courseId, pill.dataset.date);
+          openOccurrenceModal(occEl, o);
+        });
+        bar.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            bar.click();
+          }
         });
 
-        list.appendChild(pill);
+        // actions opens small menu as before
+        actions.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          showOccurrenceMenu(actions, occEl.dataset.courseId, occEl.dataset.date);
+        });
+
+        occEl.appendChild(bar);
+        occEl.appendChild(actions);
+        list.appendChild(occEl);
       }
 
       if (dayOcc.length === 0) {
         const empty = document.createElement('div');
-        empty.className = 'small-muted';
+        empty.className = 'empty';
         empty.textContent = '—';
         list.appendChild(empty);
       }
@@ -300,4 +409,11 @@
   window.CalendarUI = window.CalendarUI || {};
   window.CalendarUI.init = init;
   window.CalendarUI.render = render;
+  window.CalendarUI.goToDate = function(d) {
+    currentDate = new Date(d);
+    syncControls();
+    render();
+  };
+  window.CalendarUI._setCurrentDate = function(d) { currentDate = new Date(d); };
+
 })();

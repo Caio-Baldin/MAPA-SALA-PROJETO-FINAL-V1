@@ -1,6 +1,9 @@
 /* styles/index.css
-   Substituir totalmente o arquivo anterior.
-   Sidebar alinhada mais à esquerda da tela; calendário responsivo sem scroll horizontal.
+   Arquivo completo atualizado:
+   - sidebar alinhada mais à esquerda;
+   - mini-calendar e filtros;
+   - calendário responsivo sem scroll horizontal (wrap);
+   - agendamentos como linha colorida que expande ao clicar.
 */
 
 /* === Variáveis de tema === */
@@ -86,7 +89,7 @@ body{
 .app-layout {
   display:flex;
   gap:18px;
-  padding:16px 20px 24px 12px; /* menos padding-left para aproximar do canto */
+  padding:16px 20px 24px 12px; /* aproximar do canto esquerdo */
   max-width: none; /* usa largura total do viewport */
   margin: 0; /* alinha à esquerda da página */
   align-items:flex-start;
@@ -218,7 +221,7 @@ body{
 /* largura de cada coluna quando há espaço suficiente */
 .day {
   flex: 1 1 calc((100% - (6 * var(--gap))) / 7);
-  min-width: 110px; /* aumenta ligeiramente para evitar conteúdo apertado dentro do card */
+  min-width: 110px; /* confortável para conteúdo */
   background: var(--card);
   border-radius: var(--radius);
   padding:10px;
@@ -259,35 +262,115 @@ body{
 .occ-list {
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:10px;
+  /* evitar que as ocorrências empurrem o layout, permitir scroll interno se necessário */
+  max-height: calc(100vh - 260px); /* evita crescer demais; ajustável */
   overflow:auto;
   padding-right:4px;
 }
 
-/* occurrence pill */
+/* === Agendamentos como linha colorida que expande ---- */
+
+/* container .occ: removemos o visual de 'pill' e transformamos em bloco que contém a barra e o conteúdo */
 .occ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  cursor: default;
+  position: relative;
+}
+
+/* barra colorida sempre visível (linha) */
+.occ .occ-bar {
+  height: 12px; /* grossura da linha quando colapsada */
+  border-radius: 6px;
+  transition: height 180ms ease, box-shadow 180ms ease, transform 160ms ease;
+  width: 100%;
+  box-shadow: 0 3px 10px rgba(8,24,48,0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+/* conteúdo expandido (detalhes) — inicialmente escondido */
+.occ .occ-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 220ms ease, padding 160ms ease;
+  padding: 0 8px;
+  background: transparent;
+  border-radius: 6px;
+}
+
+/* quando expandido — mostra detalhes */
+.occ.expanded .occ-bar {
+  height: 12px;
+  box-shadow: 0 6px 16px rgba(8,24,48,0.06);
+}
+.occ.expanded .occ-content {
+  max-height: 420px;
+  padding: 8px;
+}
+
+/* layout interno dos detalhes */
+.occ .occ-content .row {
   display:flex;
   justify-content:space-between;
-  align-items:center;
   gap:8px;
-  padding:8px 10px;
-  border-radius:8px;
-  background: linear-gradient(180deg,#f2f6ff,#eef4ff);
-  color:#05306b;
-  border: 1px solid rgba(43,124,255,0.12);
-  box-shadow: 0 4px 12px rgba(16,24,40,0.04);
-  font-size:13px;
+  align-items:center;
+  margin-bottom:6px;
 }
-.occ .left { display:flex; flex-direction:column; gap:2px; }
-.occ .right { font-size:12px; color:var(--muted); white-space:nowrap; }
+.occ .occ-content .row .left {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.occ .occ-content .row .right {
+  font-size:12px;
+  color:var(--muted);
+  text-align:right;
+}
 
-/* conflito (prioridade visual) */
-.occ.conflict {
-  background: linear-gradient(180deg,#fff2f2,#ffecec) !important;
-  color: #7a0b0b !important;
-  border: 1px solid rgba(255,80,80,0.12) !important;
-  box-shadow: 0 6px 18px rgba(16,24,40,0.05) !important;
+/* botão de ações (menu) — pequeno e discreto, posicionado no canto superior direito da ocorrência */
+.occ .occ-actions {
+  position: absolute;
+  right: 6px;
+  top: -6px;
+  background: rgba(255,255,255,0.90);
+  border: 1px solid rgba(0,0,0,0.04);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  z-index:2;
 }
+.occ .occ-actions:hover { background: #fff; }
+
+/* conflito: barra vermelha quando há conflito (mantém prioridade) */
+.occ.conflict .occ-bar {
+  background: linear-gradient(180deg,#ffefef,#ffdede);
+  border: 1px solid rgba(255,80,80,0.14);
+  box-shadow: 0 6px 18px rgba(255,80,80,0.06);
+}
+.occ.conflict .occ-actions { background: rgba(255,240,240,0.95); }
+
+/* quando a disciplina aplica cor via var, o JS aplica background na .occ-bar via inline-style */
+/* fallback visual para quando cor não resolvida */
+.occ .occ-bar[style=""] { background: var(--disc-default); }
+
+/* acessibilidade: a barra pode receber foco */
+.occ .occ-bar[tabindex="0"] { outline: none; box-shadow: 0 0 0 3px rgba(43,124,255,0.14); }
+
+/* garantir que texto interno use contraste natural (JS define cor do texto quando aplica a cor) */
+.occ .occ-content .left .title { font-weight:700; color:inherit; }
+.occ .occ-content .left .meta { font-size:13px; color:var(--muted); }
 
 /* placeholder quando não há ocorrências */
 .day .empty {
